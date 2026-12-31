@@ -108,17 +108,38 @@ export function useUploadPipeline({ setStage, setStatus, setErrorMessage }: Uplo
     setTranscript([]);
     setStage("extracting"); setStatus("Fetching media from link…");
     try {
-      const res = await fetch("/api/fetch-media", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: trimmed }),
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => null);
-        throw new Error(data?.error || `Fetch failed (${res.status})`);
+      const isYouTube = /(?:youtube\.com\/watch|youtu\.be\/|youtube\.com\/shorts\/)/.test(trimmed);
+      const vm = process.env.NEXT_PUBLIC_VM_URL;
+      let blob: Blob;
+      let headerName: string | null = null;
+      if (isYouTube && vm) {
+        const vmRes = await fetch(`${vm}/fetch`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: trimmed }),
+        });
+        if (!vmRes.ok) {
+          const detail = await vmRes.text().catch(() => "");
+          throw new Error(`YouTube import failed: ${detail.slice(0, 200) || vmRes.status}`);
+        }
+        const info = await vmRes.json();
+        const media = await fetch(`${vm}${info.url}`);
+        if (!media.ok) throw new Error(`YouTube download failed (${media.status})`);
+        blob = await media.blob();
+        headerName = info.name;
+      } else {
+        const res = await fetch("/api/fetch-media", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: trimmed }),
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => null);
+          throw new Error(data?.error || `Fetch failed (${res.status})`);
+        }
+        blob = await res.blob();
+        headerName = res.headers.get("X-Filename");
       }
-      const blob = await res.blob();
-      const headerName = res.headers.get("X-Filename");
       if (headerName) setFileName(headerName);
       setAudioBlob(blob);
       if (blob.size > MAX_UPLOAD_BYTES) {
