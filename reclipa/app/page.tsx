@@ -72,6 +72,32 @@ export default function Home() {
     renderExport.reset();
   }, [upload.reset, clips.reset, renderExport.reset]);
 
+  const stagePercent: Record<Stage, number> = {
+    idle: 0,
+    extracting: 8,
+    transcribing: 22,
+    analysing: 50,
+    ready: 72,
+    rendering: 80,
+    "render-complete": 100,
+    error: 0,
+  };
+  const rp = renderExport.renderProgress;
+  const progress =
+    stage === "rendering" && rp && rp.total > 0
+      ? 80 + (rp.current / rp.total) * 20
+      : stagePercent[stage] ?? 0;
+  const progressLabel: Record<Stage, string> = {
+    idle: "",
+    extracting: "Extracting audio",
+    transcribing: "Transcribing",
+    analysing: "Finding clips",
+    ready: "Clips ready",
+    rendering: "Rendering",
+    "render-complete": "Done",
+    error: "Error",
+  };
+
   return (
     <AppShell
       section={activeSection}
@@ -80,6 +106,8 @@ export default function Home() {
       live={stage !== "idle"}
       approvedCount={clips.approvedClips.length}
       onReset={resetAll}
+      progress={progress}
+      progressLabel={progressLabel[stage]}
     >
       <div className="mx-auto flex min-h-full max-w-6xl flex-col px-4 py-6 md:px-8 md:py-8">
             {/* Upload Section */}

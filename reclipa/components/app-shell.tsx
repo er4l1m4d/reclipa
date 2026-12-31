@@ -28,10 +28,12 @@ interface AppShellProps {
   live?: boolean;
   approvedCount?: number;
   onReset?: () => void;
+  progress?: number;
+  progressLabel?: string;
   children: ReactNode;
 }
 
-export function AppShell({ section, onNavigate, fileName, live, approvedCount = 0, onReset, children }: AppShellProps) {
+export function AppShell({ section, onNavigate, fileName, live, approvedCount = 0, onReset, progress, progressLabel, children }: AppShellProps) {
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
       <header className="flex h-14 flex-none items-center gap-3 px-4">
@@ -58,6 +60,17 @@ export function AppShell({ section, onNavigate, fileName, live, approvedCount = 
           </span>
         </button>
       </header>
+
+      {typeof progress === "number" && progress > 0 ? (
+        <div className="flex flex-none items-center gap-3 px-4 pb-1" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)} aria-label="Clipping progress">
+          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-container">
+            <div className="h-full rounded-full bg-blue-bright transition-[width] duration-300" style={{ width: `${Math.min(100, progress)}%` }} />
+          </div>
+          <span className="w-24 text-right font-mono text-[11px] tabular-nums text-muted">
+            {progressLabel ? `${progressLabel} · ` : ""}{Math.round(progress)}%
+          </span>
+        </div>
+      ) : null}
 
       <div className="flex min-h-0 flex-1 flex-col-reverse md:flex-row">
         <nav aria-label="Main" className="flex flex-none justify-between gap-1 px-2 py-2 md:w-[76px] md:flex-col md:justify-start">
