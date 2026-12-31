@@ -86,11 +86,18 @@ export function UploadSection({
 
   return (
     <div>
-      <SectionHeader
-        step="01 · Source"
-        title="Upload"
-        description="Drop a video, paste a link, or browse. Reclipa transcribes it, then finds the moments worth posting."
-      />
+      <header className="anim-fade-up mb-10">
+        <p className="mb-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-blue-bright">
+          <span className="inline-block h-1.5 w-1.5 rounded-full bg-blue-bright" />
+          01 · Source
+        </p>
+        <h1 className="text-4xl font-semibold leading-[1.05] tracking-tight text-ink sm:text-5xl">
+          Long video in.<br />Short clips out.
+        </h1>
+        <p className="mt-4 max-w-md text-base text-muted">
+          Open a recording, pick the moments, and send the cuts to your editor.
+        </p>
+      </header>
 
       {/* Dropzone */}
       <div
