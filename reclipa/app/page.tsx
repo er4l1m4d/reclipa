@@ -20,6 +20,18 @@ import type { Stage } from "@/types";
 
 export default function Home() {
   const [activeSection, setActiveSection] = useState("upload");
+
+  useEffect(() => {
+    const h = window.location.hash.replace("#", "");
+    if (["upload", "clips", "export", "references", "profiles", "help"].includes(h)) {
+      setActiveSection(h);
+    }
+  }, []);
+
+  const navigate = useCallback((section: string) => {
+    setActiveSection(section);
+    window.history.replaceState(null, "", `#${section}`);
+  }, []);
   const [status, setStatus] = useState("idle");
   const [stage, setStage] = useState<Stage>("idle");
   const [errorMessage, setErrorMessage] = useState("");
@@ -64,8 +76,8 @@ export default function Home() {
 
   return (
     <div className="min-h-screen overflow-x-clip bg-base">
-      <Sidebar activeSection={activeSection} onNavigate={setActiveSection} collapsed={sidebarCollapsed} onCollapse={setSidebarCollapsed} />
-      <MobileNav activeSection={activeSection} onNavigate={setActiveSection} />
+      <Sidebar activeSection={activeSection} onNavigate={navigate} collapsed={sidebarCollapsed} onCollapse={setSidebarCollapsed} />
+      <MobileNav activeSection={activeSection} onNavigate={navigate} />
 
       <div className={`pt-16 transition-all duration-300 md:pt-0 ${sidebarCollapsed ? "md:ml-16" : "md:ml-panel-sidebar"}`}>
         <TopNav
