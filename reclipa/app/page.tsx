@@ -2,9 +2,7 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { ArrowClockwise } from "@phosphor-icons/react";
-import { Sidebar } from "@/components/sidebar";
-import { TopNav } from "@/components/top-nav";
-import { MobileNav } from "@/components/mobile-nav";
+import { AppShell } from "@/components/app-shell";
 
 import { UploadSection } from "@/components/upload-section";
 import { ClipsSection } from "@/components/clips-section";
@@ -75,31 +73,15 @@ export default function Home() {
   }, [upload.reset, clips.reset, renderExport.reset]);
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-base">
-      <Sidebar activeSection={activeSection} onNavigate={navigate} collapsed={sidebarCollapsed} onCollapse={setSidebarCollapsed} />
-      <MobileNav activeSection={activeSection} onNavigate={navigate} />
-
-      <div className={`pt-16 transition-all duration-300 md:pt-0 ${sidebarCollapsed ? "md:ml-16" : "md:ml-panel-sidebar"}`}>
-        <TopNav
-          actions={
-            <div className="flex items-center gap-2">
-              {upload.fileName ? (
-                <span className="hidden max-w-[220px] truncate rounded-full border border-line bg-container px-3 py-1 font-mono text-[11px] text-muted md:inline">
-                  {upload.fileName}
-                </span>
-              ) : null}
-              {stage !== "idle" ? (
-                <button onClick={resetAll} className="flex cursor-pointer items-center gap-1.5 rounded-xl border border-blue/30 bg-blue/10 px-4 py-2 text-xs font-semibold text-blue-soft transition-colors hover:border-blue/50 hover:bg-blue/20">
-                  <ArrowClockwise size={14} weight="bold" />
-                  Start over
-                </button>
-              ) : null}
-            </div>
-          }
-        />
-
-        <main className="relative pb-24 md:pb-10">
-          <div className="relative z-10 mx-auto flex min-h-full max-w-6xl flex-col px-6 py-10 md:px-12 md:py-14">
+    <AppShell
+      section={activeSection}
+      onNavigate={navigate}
+      fileName={upload.fileName}
+      live={stage !== "idle"}
+      approvedCount={clips.approvedClips.length}
+      onReset={resetAll}
+    >
+      <div className="mx-auto flex min-h-full max-w-6xl flex-col px-4 py-6 md:px-8 md:py-8">
             {/* Upload Section */}
             {activeSection === "upload" && (
               <UploadSection
@@ -192,9 +174,8 @@ export default function Home() {
             {activeSection === "help" && (
               <HelpSection />
             )}
-          </div>
-        </main>
       </div>
-    </div>
+    </AppShell>
   );
 }
+
