@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { SectionHeader } from "@/components/section-header";
 import { ClipsTimeline } from "@/components/clips-timeline";
+import { ClipPreview } from "@/components/clip-preview";
 import {
   Check,
   CheckCircle,
@@ -33,6 +34,7 @@ interface ClipsSectionProps {
   strategicAngle: string;
   setStrategicAngle: (v: string) => void;
   setActiveSection: (s: string) => void;
+  videoFile?: File | null;
 }
 
 function ScoreBadge({ score, className = "" }: { score: number; className?: string }) {
@@ -55,7 +57,7 @@ export function ClipsSection({
   transcript, clips, approvedClips, selectedClipId, setSelectedClipId,
   findClips, approveClip, deleteClip, stage,
   agencyRules, setAgencyRules,
-  strategicAngle, setStrategicAngle, setActiveSection,
+  strategicAngle, setStrategicAngle, setActiveSection, videoFile,
 }: ClipsSectionProps) {
   const [minScore, setMinScore] = useState(0);
   const [showFilter, setShowFilter] = useState(false);
@@ -137,7 +139,6 @@ export function ClipsSection({
                 onClick={findClips}
                 className="flex cursor-pointer items-center gap-2 rounded-xl bg-blue-bright px-5 py-2.5 text-sm font-semibold text-base transition-all duration-200 hover:bg-blue-soft active:scale-[0.98]"
               >
-                <Sparkle size={15} weight="bold" />
                 Find clips
               </button>
             </div>
@@ -175,6 +176,8 @@ export function ClipsSection({
           <p className="hidden font-mono text-[11px] text-faint lg:block">J / L trim start · I / O trim end</p>
         </div>
       </div>
+
+      <ClipPreview videoFile={videoFile ?? null} clip={clips.find((c) => c._id === selectedClipId) ?? null} transcript={transcript} />
 
       {/* Clips grid */}
       {filteredClips.length > 0 && (

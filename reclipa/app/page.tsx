@@ -134,6 +134,7 @@ export default function Home() {
                 strategicAngle={strategicAngle}
                 setStrategicAngle={setStrategicAngle}
                 setActiveSection={setActiveSection}
+                videoFile={upload.videoFile}
               />
             )}
 

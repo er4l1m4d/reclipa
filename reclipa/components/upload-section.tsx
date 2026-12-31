@@ -87,10 +87,6 @@ export function UploadSection({
   return (
     <div>
       <header className="anim-fade-up mb-10">
-        <p className="mb-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-blue-bright">
-          <span className="inline-block h-1.5 w-1.5 rounded-full bg-blue-bright" />
-          01 · Source
-        </p>
         <h1 className="text-4xl font-semibold leading-[1.05] tracking-tight text-ink sm:text-5xl">
           Long video in.<br />Short clips out.
         </h1>
