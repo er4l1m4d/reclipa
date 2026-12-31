@@ -126,6 +126,7 @@ export default function Home() {
                 setSelectedClipId={clips.setSelectedClipId}
                 findClips={clips.findClips}
                 adjustClip={clips.adjustClip}
+                setClipRange={clips.setClipRange}
                 approveClip={clips.approveClip}
                 deleteClip={clips.deleteClip}
                 stage={stage}

@@ -63,6 +63,15 @@ export function useClipAnalysis({ transcript, agencyRules, strategicAngle, setSt
     setApprovedClips(updater);
   }, []);
 
+  const setClipRange = useCallback((id: string, start: number, end: number) => {
+    const s = Math.max(0, +start.toFixed(1));
+    const e = Math.max(s + 0.5, +end.toFixed(1));
+    const updater = (prev: (Clip & { _id: string })[]) =>
+      prev.map((c) => (c._id === id ? { ...c, start: s, end: e } : c));
+    setClips(updater);
+    setApprovedClips(updater);
+  }, []);
+
   const approveClip = useCallback((id: string) => {
     setClips((prev) => {
       const clip = prev.find((c) => c._id === id);
@@ -136,7 +145,7 @@ export function useClipAnalysis({ transcript, agencyRules, strategicAngle, setSt
   return {
     clips, approvedClips, selectedClipId,
     setSelectedClipId,
-    findClips, adjustClip, approveClip, deleteClip,
+    findClips, adjustClip, setClipRange, approveClip, deleteClip,
     reset,
   };
 }

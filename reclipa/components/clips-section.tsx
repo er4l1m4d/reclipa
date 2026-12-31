@@ -26,6 +26,7 @@ interface ClipsSectionProps {
   setSelectedClipId: (id: string | null) => void;
   findClips: () => void;
   adjustClip: (id: string, field: "start" | "end", delta: number) => void;
+  setClipRange: (id: string, start: number, end: number) => void;
   approveClip: (id: string) => void;
   deleteClip: (id: string) => void;
   stage: string;
@@ -55,7 +56,7 @@ function ScoreBadge({ score, className = "" }: { score: number; className?: stri
 
 export function ClipsSection({
   transcript, clips, approvedClips, selectedClipId, setSelectedClipId,
-  findClips, approveClip, deleteClip, stage,
+  findClips, setClipRange, approveClip, deleteClip, stage,
   agencyRules, setAgencyRules,
   strategicAngle, setStrategicAngle, setActiveSection, videoFile,
 }: ClipsSectionProps) {
@@ -149,7 +150,8 @@ export function ClipsSection({
         clips={clips}
         transcript={transcript}
         selectedClipId={selectedClipId}
-        onSelect={(id) => setSelectedClipId(id === selectedClipId ? null : id)}
+        onSelect={(id) => setSelectedClipId(id)}
+        setRange={setClipRange}
       />
 
       {/* Rules bar */}
