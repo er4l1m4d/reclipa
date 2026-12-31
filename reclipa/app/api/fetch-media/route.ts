@@ -81,20 +81,25 @@ async function fetchGoogleDrive(url: string): Promise<{ stream: ReadableStream; 
 
 async function fetchYouTube(url: string): Promise<{ stream: ReadableStream; filename: string }> {
   const vm = process.env.NEXT_PUBLIC_VM_URL ?? "http://127.0.0.1:8000";
-  const vmRes = await fetch(`${vm}/fetch`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ url }),
-    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-  });
-  if (!vmRes.ok) {
-    const detail = await vmRes.text().catch(() => "");
-    throw new Error(`YouTube import failed: ${detail || vmRes.status}. Upload the file instead.`);
+  let lastErr = "";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const vmRes = await fetch(`${vm}/fetch`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url }),
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+    if (vmRes.ok) {
+      const info = await vmRes.json();
+      const res = await fetch(`${vm}${info.url}`, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+      if (res.ok && res.body) return { stream: res.body, filename: info.name };
+      lastErr = `download returned ${res.status}`;
+    } else {
+      lastErr = (await vmRes.text().catch(() => "")) || String(vmRes.status);
+    }
+    await new Promise((r) => setTimeout(r, 1500));
   }
-  const info = await vmRes.json();
-  const res = await fetch(`${vm}${info.url}`, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
-  if (!res.ok || !res.body) throw new Error(`YouTube download failed (${res.status})`);
-  return { stream: res.body, filename: info.name };
+  throw new Error(`YouTube import failed: ${lastErr.slice(0, 300)}`);
 }
 
 function extractYouTubeId(url: string): string | null {

@@ -184,7 +184,7 @@ COOKIES = ROOT / "cookies.txt"
 
 def _fetch_url(url: str) -> str:
     dest_tmpl = str(MEDIA / ("fetch_%(id)s.%(ext)s"))
-    cmd = ["yt-dlp", "-f", "bestaudio/best", "-o", dest_tmpl, "--no-playlist", url]
+    cmd = ["yt-dlp", "-f", "bestaudio/best", "-o", dest_tmpl, "--no-playlist", "--js-runtimes", "node", url]
     if COOKIES.exists():
         cmd += ["--cookies", str(COOKIES)]
     proc = subprocess.run(cmd, capture_output=True, text=True)
