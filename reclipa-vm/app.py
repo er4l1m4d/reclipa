@@ -179,16 +179,38 @@ def _slugify(name: str) -> str:
     return s or "style"
 
 
+COOKIES = ROOT / "cookies.txt"
+
+
 def _fetch_url(url: str) -> str:
-    from urllib.parse import urlparse
     dest_tmpl = str(MEDIA / ("fetch_%(id)s.%(ext)s"))
-    subprocess.run(
-        ["yt-dlp", "-f", "mp4", "-o", dest_tmpl, "--no-playlist", url],
-        check=True, capture_output=True, text=True,
-    )
+    cmd = ["yt-dlp", "-f", "bestaudio/best", "-o", dest_tmpl, "--no-playlist", url]
+    if COOKIES.exists():
+        cmd += ["--cookies", str(COOKIES)]
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    if proc.returncode != 0:
+        raise HTTPException(status_code=502, detail=(proc.stderr or "yt-dlp failed")[-500:])
     for f in sorted(MEDIA.glob("fetch_*"), key=lambda p: p.stat().st_mtime, reverse=True):
         return str(f)
     raise HTTPException(status_code=500, detail="download produced no file")
+
+
+class FetchRequest(BaseModel):
+    url: str
+
+
+@app.post("/fetch")
+def fetch(req: FetchRequest):
+    path = Path(_fetch_url(req.url))
+    return {"name": path.name, "url": f"/media/{path.name}"}
+
+
+@app.get("/media/{name}")
+def media_file(name: str):
+    path = MEDIA / name
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="missing file")
+    return FileResponse(path)
 
 
 @app.post("/style/extract")

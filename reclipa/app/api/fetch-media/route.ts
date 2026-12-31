@@ -80,28 +80,21 @@ async function fetchGoogleDrive(url: string): Promise<{ stream: ReadableStream; 
 }
 
 async function fetchYouTube(url: string): Promise<{ stream: ReadableStream; filename: string }> {
-  const { getVideoInfo, filterFormats } = await import("untube");
-
-  const videoId = extractYouTubeId(url);
-  if (!videoId) throw new Error("Could not extract YouTube video ID");
-
-  const info = await getVideoInfo(videoId);
-  if (!info || !info.formats || info.formats.length === 0) {
-    throw new Error("Could not get video info from YouTube");
+  const vm = process.env.NEXT_PUBLIC_VM_URL ?? "http://127.0.0.1:8000";
+  const vmRes = await fetch(`${vm}/fetch`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url }),
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  });
+  if (!vmRes.ok) {
+    const detail = await vmRes.text().catch(() => "");
+    throw new Error(`YouTube import failed: ${detail || vmRes.status}. Upload the file instead.`);
   }
-
-  const audioFormats = filterFormats(info.formats, "audioonly");
-  if (audioFormats.length === 0) throw new Error("No audio formats available");
-
-  const best = audioFormats.sort((a, b) => (b.abr || 0) - (a.abr || 0))[0];
-  if (!best.url) throw new Error("No download URL for audio format");
-
-  const res = await fetch(best.url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
-  if (!res.ok) throw new Error(`YouTube download failed (${res.status})`);
-  if (!res.body) throw new Error("No response body from YouTube");
-
-  const filename = `youtube-audio.${best.ext || "m4a"}`;
-  return { stream: res.body, filename };
+  const info = await vmRes.json();
+  const res = await fetch(`${vm}${info.url}`, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  if (!res.ok || !res.body) throw new Error(`YouTube download failed (${res.status})`);
+  return { stream: res.body, filename: info.name };
 }
 
 function extractYouTubeId(url: string): string | null {
