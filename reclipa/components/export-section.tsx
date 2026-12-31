@@ -43,7 +43,9 @@ export function ExportSection({
 }: ExportSectionProps) {
   if (approvedClips.length === 0) {
     return (
-      <div className="panel anim-scale-in rounded-2xl p-12 text-center md:p-16">
+      <div>
+        <SectionHeader step="03 · Export" title="Export" description="Render vertical MP4s on the Reclipa VM, or hand the cuts to your editor." />
+        <div className="panel anim-scale-in rounded-2xl p-12 text-center md:p-16">
         <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-line bg-container/50 text-muted">
           <DownloadSimple size={26} />
         </span>
@@ -58,6 +60,7 @@ export function ExportSection({
           <FilmStrip size={16} weight="bold" />
           Go to clips
         </button>
+        </div>
       </div>
     );
   }

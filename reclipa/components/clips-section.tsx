@@ -66,7 +66,9 @@ export function ClipsSection({
 
   if (transcript.length === 0) {
     return (
-      <div className="panel anim-scale-in rounded-2xl p-12 text-center md:p-16">
+      <div>
+        <SectionHeader step="02 · Select" title="Clips" description="Scored moments from your transcript. Approve the keepers." />
+        <div className="panel anim-scale-in rounded-2xl p-12 text-center md:p-16">
         <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-line bg-container/50 text-muted">
           <FilmStrip size={26} />
         </span>
@@ -81,6 +83,7 @@ export function ClipsSection({
           <UploadSimple size={16} weight="bold" />
           Go to upload
         </button>
+        </div>
       </div>
     );
   }
