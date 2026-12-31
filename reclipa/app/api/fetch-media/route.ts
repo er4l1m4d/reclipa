@@ -79,6 +79,8 @@ async function fetchGoogleDrive(url: string): Promise<{ stream: ReadableStream; 
   return { stream: res.body, filename };
 }
 
+const VM_TIMEOUT_MS = 120_000;
+
 async function fetchYouTube(url: string): Promise<{ stream: ReadableStream; filename: string }> {
   const vm = process.env.NEXT_PUBLIC_VM_URL ?? "http://127.0.0.1:8000";
   let lastErr = "";
@@ -87,11 +89,11 @@ async function fetchYouTube(url: string): Promise<{ stream: ReadableStream; file
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ url }),
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      signal: AbortSignal.timeout(VM_TIMEOUT_MS),
     });
     if (vmRes.ok) {
       const info = await vmRes.json();
-      const res = await fetch(`${vm}${info.url}`, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+      const res = await fetch(`${vm}${info.url}`, { signal: AbortSignal.timeout(VM_TIMEOUT_MS) });
       if (res.ok && res.body) return { stream: res.body, filename: info.name };
       lastErr = `download returned ${res.status}`;
     } else {
