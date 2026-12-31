@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { SectionHeader } from "@/components/section-header";
+import { ClipsTimeline } from "@/components/clips-timeline";
 import {
   Check,
   CheckCircle,
@@ -141,6 +142,13 @@ export function ClipsSection({
               </button>
             </div>
         }
+      />
+
+      <ClipsTimeline
+        clips={clips}
+        transcript={transcript}
+        selectedClipId={selectedClipId}
+        onSelect={(id) => setSelectedClipId(id === selectedClipId ? null : id)}
       />
 
       {/* Rules bar */}

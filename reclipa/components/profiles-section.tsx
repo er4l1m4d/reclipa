@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Globe, SlidersHorizontal, Sparkle } from "@phosphor-icons/react";
+import { Check, Globe, Plus, SlidersHorizontal, Sparkle } from "@phosphor-icons/react";
 import { STRATEGIC_ANGLES } from "@/lib/constants";
 import { SectionHeader } from "@/components/section-header";
 
@@ -11,6 +11,13 @@ interface ProfilesSectionProps {
   setStrategicAngle: (v: string) => void;
   isSaving?: boolean;
 }
+
+const RULE_EXAMPLES = [
+  "Keep clips under 60 seconds",
+  "Prioritise guest reactions",
+  "Start with a hook in the first 3 seconds",
+  "Skip slow intros",
+];
 
 export function ProfilesSection({
   agencyRules, setAgencyRules, strategicAngle, setStrategicAngle, isSaving,
@@ -53,6 +60,19 @@ export function ProfilesSection({
             rows={14}
             className="w-full resize-none rounded-xl border border-line bg-base/70 px-4 py-3 font-mono text-sm leading-relaxed text-ink outline-none transition-colors placeholder:text-faint focus:border-blue-bright/50"
           />
+          <div className="mt-3 flex flex-wrap gap-2">
+            {RULE_EXAMPLES.map((rule) => (
+              <button
+                key={rule}
+                type="button"
+                disabled={agencyRules.includes(rule)}
+                onClick={() => setAgencyRules(`${agencyRules.trimEnd()}${agencyRules.trim() ? "\n" : ""}${rule}`)}
+                className="btn !min-h-8 !px-3 !text-xs !font-normal disabled:opacity-40"
+              >
+                <Plus size={13} /> {rule}
+              </button>
+            ))}
+          </div>
         </section>
 
         {/* Right column */}
